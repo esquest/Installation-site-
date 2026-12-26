@@ -1,0 +1,5 @@
+# made by the widget checker
+widget/*.svg
+widget/index.html
+widget/start.js
+widget/kept/

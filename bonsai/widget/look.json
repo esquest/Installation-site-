@@ -1,0 +1,15 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "Does my juniper bonsai need water now; how much; when to check the soil next; what today's weather asks of me; a way to log watered, damp or dry",
+  "asked": "simpler, clean and beautiful, inspired by Japanese design",
+  "theme": true,
+  "build": "water",
+  "things": ["juniper in a shallow pot", "soil in the pot", "wooden chopstick pushed in the soil", "round window", "watering can", "stepping stones in raked sand"],
+  "ideas": [
+    {"name": "Pot is the gauge", "body": "flat juniper silhouette, two foliage pads, one leaning trunk, wide low pot", "holds": "the pot's body fills with water blue to the soil's moisture; words say the verdict", "detail": "no needles, bark, shine, table or sky", "own": true, "ground": "#EDF1EA, #1F3B2C, #3F7D56, #2F5F8F; dark #111A15", "type": "default", "rows": "weekday, one weather word, high and low", "fit": 5, "calm": false},
+    {"name": "Round window", "body": "one large disc on deep indigo, water level across it", "holds": "height of the water in the disc is the soil moisture", "detail": "no tree, no waves", "own": true, "ground": "#16314F, #F4F7FA, #7FB2E5; dark #0E2136", "type": "default", "rows": "day at left, advice at right", "fit": 4, "calm": false},
+    {"name": "Chopstick test", "body": "one upright wooden stick at the right edge, damp stain from below", "holds": "height of the stain is how far up the soil is damp", "detail": "no grain, no hand, no pot", "own": false, "ground": "#F3F5F2, #22301F, #A87B4F, #4B3621; dark #161B15", "type": "default", "rows": "stick mark, day, advice", "fit": 3, "calm": false},
+    {"name": "White card", "body": "no object; verdict in ink over a thin level bar", "holds": "bar length is soil moisture, number is days to the next check", "detail": "no picture at all", "own": false, "ground": "#FFFFFF, #1B1F1A, #6B746A, #2E7D4F; dark #151815", "type": "default", "rows": "title and short gray meta line", "fit": 4, "calm": true}
+  ]
+}
