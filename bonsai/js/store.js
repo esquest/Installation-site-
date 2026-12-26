@@ -4,7 +4,7 @@ const KEY = 'bonsai.v1';
 const mem = new Map();
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return mem.get(k) ?? null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { mem.set(k, v); return false; } } };
 
-export const DEFAULTS = { name: '', place: '', lat: null, lon: null, exposed: false, soil: 'potting', potW: 6.5, potH: 3.7, factor: 1, units: 'us', at: 0 };
+export const DEFAULTS = { name: '', place: '', lat: null, lon: null, exposed: null, soil: 'potting', potW: 6.5, potH: 3.7, factor: 1, units: 'us', at: 0 };
 export const blank = () => ({ v: 1, born: Date.now(), settings: { ...DEFAULTS }, log: [], gone: {}, done: {}, weather: null });
 
 const num = (x, a, b, d) => (typeof x === 'number' && Number.isFinite(x) && x >= a && x <= b ? x : d);
@@ -17,7 +17,7 @@ export function tidy(r) {
   b.born = num(r.born, 0, 1e14, b.born);
   b.settings = {
     name: String(s.name ?? '').slice(0, 40), place: String(s.place ?? '').slice(0, 80),
-    lat: num(s.lat, -90, 90, null), lon: num(s.lon, -180, 180, null), exposed: !!s.exposed,
+    lat: num(s.lat, -90, 90, null), lon: num(s.lon, -180, 180, null), exposed: typeof s.exposed === 'boolean' ? s.exposed : null,
     soil: ['potting', 'mix', 'bonsai'].includes(s.soil) ? s.soil : 'potting',
     potW: num(s.potW, 2, 40, 6.5), potH: num(s.potH, 1, 30, 3.7), factor: num(s.factor, .4, 2.2, 1),
     units: s.units === 'metric' ? 'metric' : 'us', at: num(s.at, 0, 1e14, 0),

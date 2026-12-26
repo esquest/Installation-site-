@@ -16,6 +16,8 @@ export const SOILS = {
   bonsai: { label: 'Gritty bonsai mix', hold: .15 },
 };
 export const CHECK_AT = .5, WATER_AT = .25;
+/** The estimate can be wrong, so nobody goes longer than this without touching the soil. */
+export const MAX_GAP = 5;
 
 /** Month 0..11 as the tree feels it: June in Sydney is December here. */
 export const careMonth = (s, t) => (new Date(t).getMonth() + (s.lat < 0 ? 6 : 0)) % 12;
@@ -85,8 +87,9 @@ export function verdict(s, log, days, now) {
   const map = indexDays(days), today = map.get(isoDay(now));
   const lv = level(s, log, days, now);
   if (lv == null) return { state: 'unknown', level: null, nextCheck: now };
-  const state = lv <= WATER_AT ? 'water' : lv <= CHECK_AT ? 'check' : 'rest';
-  const out = { state, level: lv, nextCheck: state === 'rest' ? run(s, lv, now, now + 45 * DAY, map, CHECK_AT).t : now };
+  const limit = addDays(lastSoil(log, now).t, MAX_GAP);
+  const state = lv <= WATER_AT ? 'water' : lv <= CHECK_AT || now >= limit ? 'check' : 'rest';
+  const out = { state, level: lv, nextCheck: state === 'rest' ? Math.min(limit, run(s, lv, now, now + 45 * DAY, map, CHECK_AT).t) : now };
   if (state !== 'rest' && today) {
     if (today.hi <= 1) out.hold = 'frozen';
     else if (s.exposed && today.rain >= 8) out.hold = 'rain';
@@ -130,19 +133,20 @@ export function alerts(s, d) {
   return a.sort((x, y) => y.sev - x.sev);
 }
 
-/** Days within a trip when somebody has to water, if it is soaked on the way out. */
+/** Days within a trip when somebody has to check the soil, if it is soaked on the way out. */
 export function trip(s, log, days, from, to, now) {
   const a = parseDay(from), b = parseDay(to);
   if (!(b >= a)) return null;
-  const map = indexDays(days), waterOn = [];
+  const map = indexDays(days), checkOn = [];
   let t = Math.max(now, a + 9 * HOUR), lv = 1;
   const end = b + 18 * HOUR;
   while (t < end) {
-    const r = run(s, lv, t, end, map, .32);
+    const r = run(s, lv, t, end, map, CHECK_AT);
+    r.t = Math.min(r.t, addDays(t, MAX_GAP));
     if (r.t >= end) break;
-    waterOn.push(isoDay(r.t)); lv = 1; t = Math.max(r.t, t + HOUR);
+    checkOn.push(isoDay(r.t)); lv = 1; t = Math.max(r.t, t + HOUR);
   }
-  return { nights: Math.round((b - a) / DAY), waterOn: [...new Set(waterOn)], guessed: ![...map.keys()].some((k) => k >= to) };
+  return { nights: Math.round((b - a) / DAY), checkOn: [...new Set(checkOn)], guessed: ![...map.keys()].some((k) => k >= to) };
 }
 
 /** Nights at or below 10 °C in the last 30 days: the rest a juniper needs each winter. */

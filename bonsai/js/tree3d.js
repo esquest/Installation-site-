@@ -19,12 +19,12 @@ function rng(seed) {
 /* ---------- skeleton ---------- */
 // p: points, r: radius at start and end, leaf: where foliage begins (0..1), pad: fullness
 const LIMBS = [
-  { id: 'trunk', p: [[.25, 3.1, -.35], [.2, 3.65, -.3], [.02, 4.15, -.22], [-.12, 4.62, -.1]], r: [.36, .25], leaf: 9 },
+  { id: 'trunk', p: [[.25, 3.1, -.35], [.2, 3.65, -.3], [.02, 4.15, -.22], [-.12, 4.62, -.1]], r: [.35, .22], leaf: 9 },
   // the thick limb that leaves the trunk and runs to the front right, then falls
-  { id: 'east', p: [[-.12, 4.55, -.1], [.42, 4.95, .3], [1.1, 4.78, .9], [1.85, 4.3, 1.55], [2.55, 3.9, 2.35], [3.1, 3.3, 3.2], [3.75, 2.5, 4.0], [4.55, 1.75, 4.55]], r: [.24, .05], leaf: .34, pad: 1 },
+  { id: 'east', p: [[-.12, 4.55, -.1], [.42, 4.95, .3], [1.1, 4.78, .9], [1.85, 4.3, 1.55], [2.55, 3.9, 2.35], [3.1, 3.3, 3.2], [3.75, 2.5, 4.0], [4.55, 1.75, 4.55]], r: [.2, .045], leaf: .32, pad: 1 },
   { id: 'east-b', from: true, p: [[1.7, 4.4, 1.4], [2.5, 4.35, 1.5], [3.4, 3.9, 1.7], [4.3, 3.25, 2.0], [5.1, 2.6, 2.3]], r: [.12, .04], leaf: .35, pad: .95 },
   // the long arching limb to the left which drops past the rim
-  { id: 'west', p: [[-.12, 4.55, -.1], [-.6, 5.1, -.12], [-1.4, 5.18, 0], [-2.3, 4.72, .1], [-3.1, 3.95, .25], [-3.7, 3.05, .4], [-4.3, 2.35, .45], [-5.2, 1.95, .35], [-6.15, 1.75, .2]], r: [.2, .045], leaf: .5, pad: .85 },
+  { id: 'west', p: [[-.12, 4.55, -.1], [-.6, 5.1, -.12], [-1.4, 5.18, 0], [-2.3, 4.72, .1], [-3.1, 3.95, .25], [-3.7, 3.05, .4], [-4.3, 2.35, .45], [-5.2, 1.95, .35], [-6.15, 1.75, .2]], r: [.175, .04], leaf: .47, pad: .95 },
   { id: 'west-b', p: [[-4.2, 2.45, .45], [-4.35, 1.95, .95], [-4.6, 1.55, 1.5]], r: [.07, .03], leaf: .25, pad: .8 },
   { id: 'west-c', p: [[-2.5, 4.55, .1], [-3.1, 4.45, -.5], [-3.7, 4.4, -.9]], r: [.07, .03], leaf: .3, pad: .8 },
   // short crown shoots which hold the height
@@ -32,12 +32,13 @@ const LIMBS = [
   { id: 'crown-b', p: [[.4, 4.92, .28], [.55, 5.35, .1], [.45, 5.85, -.1], [.5, 6.2, -.2]], r: [.09, .035], leaf: .3, pad: 1 },
   { id: 'crown-c', p: [[1.0, 4.82, .8], [1.45, 5.15, .5], [1.75, 5.5, .3]], r: [.08, .03], leaf: .3, pad: 1 },
   // the limb that goes back toward the wall
-  { id: 'north', p: [[-.05, 4.5, -.15], [.5, 4.78, -.8], [1.2, 4.6, -1.6], [2.0, 4.15, -2.35], [2.9, 3.5, -2.95], [3.7, 2.95, -3.4]], r: [.16, .04], leaf: .42, pad: .9 },
+  { id: 'north', p: [[-.05, 4.5, -.15], [.5, 4.78, -.8], [1.2, 4.6, -1.6], [2.0, 4.15, -2.35], [2.9, 3.5, -2.95], [3.7, 2.95, -3.4]], r: [.14, .035], leaf: .38, pad: .9 },
   { id: 'north-b', p: [[1.1, 4.62, -1.5], [.95, 4.95, -2.1], [.7, 5.15, -2.6]], r: [.07, .03], leaf: .25, pad: .85 },
   // small twig in front, over the soil
   { id: 'south', p: [[1.3, 4.65, 1.05], [.95, 4.25, 1.7], [.55, 3.98, 2.2]], r: [.06, .03], leaf: .45, pad: .7 },
 ];
 
+const curveLen = (pts) => pts.slice(1).reduce((a, p, i) => a + p.distanceTo(pts[i]), 0);
 function taperTube(points, r0, r1, rand, { seg = 0, rad = 10, knots = .1 } = {}) {
   const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
   const len = curve.getLength();
@@ -81,12 +82,12 @@ function canvas(w, h, draw) {
 function barkMaps(rand) {
   const strokes = Array.from({ length: 900 }, () => [rand(), rand(), rand(), rand(), rand()]);
   const paint = (bump) => canvas(256, 512, (x, w, h) => {
-    x.fillStyle = bump ? '#777' : '#8d7768'; x.fillRect(0, 0, w, h);
+    x.fillStyle = bump ? '#777' : '#a08d7f'; x.fillRect(0, 0, w, h);
     for (const [a, b, c, d, e] of strokes) {
       const px = a * w, py = b * h, len = 24 + c * 110, wd = 1 + d * 6;
       const tone = bump ? Math.round(40 + e * 200) : null;
       x.strokeStyle = bump ? `rgba(${tone},${tone},${tone},.55)`
-        : e < .3 ? `rgba(66,48,40,${.35 + d * .4})` : e < .72 ? `rgba(176,152,134,${.2 + d * .4})` : `rgba(150,98,76,${.2 + d * .35})`;
+        : e < .3 ? `rgba(78,60,52,${.25 + d * .4})` : e < .72 ? `rgba(204,186,170,${.2 + d * .4})` : `rgba(158,112,94,${.2 + d * .35})`;
       x.lineWidth = wd; x.lineCap = 'round';
       for (const oy of [-h, 0, h]) for (const ox of [-w, 0, w]) {
         x.beginPath(); x.moveTo(px + ox, py + oy);
@@ -103,38 +104,36 @@ function barkMaps(rand) {
 }
 
 /* ---------- foliage ---------- */
-// One sprig: whorls of three awl-shaped needles up a short stem. Length 1 along +Y.
-function sprigGeometry(rand, whorls = 9) {
+// One sprig: whorls of three awl-shaped needles crowded on a stubby stem. About 1 unit tall along +Y.
+function sprigGeometry(rand, whorls = 6) {
   const pos = [], nor = [], col = [], idx = [];
-  const base = new THREE.Color('#2f5140'), mid = new THREE.Color('#54794f'), tip = new THREE.Color('#9db168');
+  const base = new THREE.Color('#29463c'), mid = new THREE.Color('#517a55'), tip = new THREE.Color('#a3b56c');
   const c = new THREE.Color();
   const needle = (o, dir, side, L, W, t) => {
-    const n = V().crossVectors(side, dir).normalize();
-    const i = pos.length / 3;
+    const n = V().crossVectors(side, dir).normalize(), i = pos.length / 3;
     const pts = [
-      o.clone().addScaledVector(side, -W * .5), o.clone().addScaledVector(side, W * .5),
-      o.clone().addScaledVector(dir, L * .45).addScaledVector(side, -W * .55).addScaledVector(n, -W * .2),
-      o.clone().addScaledVector(dir, L * .45).addScaledVector(side, W * .55).addScaledVector(n, -W * .2),
-      o.clone().addScaledVector(dir, L),
+      o.clone(),
+      o.clone().addScaledVector(dir, L * .42).addScaledVector(side, -W * .62).addScaledVector(n, -W * .25),
+      o.clone().addScaledVector(dir, L * .42).addScaledVector(side, W * .62).addScaledVector(n, -W * .25),
+      o.clone().addScaledVector(dir, L).addScaledVector(n, L * .06),
     ];
-    const soft = dir.clone().multiplyScalar(.55).addScaledVector(n, .5).add(V(0, .25, 0)).normalize();
+    const soft = dir.clone().multiplyScalar(.7).addScaledVector(n, .35).add(V(0, .3, 0)).normalize();
     pts.forEach((p, k) => {
       pos.push(p.x, p.y, p.z); nor.push(soft.x, soft.y, soft.z);
-      const f = k < 2 ? 0 : k < 4 ? .5 : 1;
-      c.copy(base).lerp(mid, Math.min(1, f * .8 + t * .5)).lerp(tip, Math.pow(t, 2.2) * .6 + f * .12);
+      const f = k < 1 ? 0 : k < 3 ? .5 : 1;
+      c.copy(base).lerp(mid, Math.min(1, f * .75 + t * .45)).lerp(tip, Math.min(1, t * t * .5 + f * f * .3));
       col.push(c.r, c.g, c.b);
     });
-    idx.push(i, i + 1, i + 2, i + 2, i + 1, i + 3, i + 2, i + 3, i + 4);
+    idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
   };
   for (let w = 0; w < whorls; w++) {
-    const t = w / (whorls - 1), y = t * .8;
+    const t = w / (whorls - 1), y = t * .56;
     for (let k = 0; k < 3; k++) {
-      const a = k * Math.PI * 2 / 3 + (w % 2) * Math.PI / 3 + (rand() - .5) * .5;
-      const open = 1.05 - t * .62 + (rand() - .5) * .22; // needles close up near the tip
+      const a = k * Math.PI * 2 / 3 + (w % 2) * Math.PI / 3 + (rand() - .5) * .6;
+      const open = 1.28 - t * .82 + (rand() - .5) * .3;
       const out = V(Math.cos(a), 0, Math.sin(a));
       const dir = out.clone().multiplyScalar(Math.sin(open)).addScaledVector(UP, Math.cos(open)).normalize();
-      const side = V(-Math.sin(a), 0, Math.cos(a));
-      needle(V(out.x * .02, y, out.z * .02), dir, side, (.42 - t * .15) * (.85 + rand() * .3), .066, t);
+      needle(V(out.x * .025, y, out.z * .025), dir, V(-Math.sin(a), 0, Math.cos(a)), (.5 - t * .06) * (.85 + rand() * .3), .1, t);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -147,50 +146,52 @@ function sprigGeometry(rand, whorls = 9) {
 
 function growFoliage(limbs, rand, density) {
   const sprigs = [], twigs = [];
-  const q = new THREE.Quaternion(), m = new THREE.Matrix4();
+  const q = new THREE.Quaternion(), spin = new THREE.Quaternion(), m = new THREE.Matrix4();
+  const put = (b, d, size, core, reach) => {
+    q.setFromUnitVectors(UP, d).multiply(spin.setFromAxisAngle(UP, rand() * 6.28));
+    m.compose(b, q, V(size, size * (.9 + rand() * .25), size));
+    // hand-made occlusion: the heart and the underside of each clump sit in shade
+    const rel = Math.min(1, b.distanceTo(core) / reach), lift = Math.max(-1, Math.min(1, (b.y - core.y) / reach));
+    sprigs.push({ m: m.clone(), ao: Math.min(1.14, .46 + .36 * rel + .24 * lift + .14 * (d.y * .5 + .5)), warm: rand(), brown: rand() < .01 });
+  };
   for (const { def, curve, len } of limbs) {
     if (def.leaf > 1) continue;
-    const pad = def.pad || 1;
-    const n = Math.max(3, Math.round(len * (1 - def.leaf) * 4.6 * pad));
+    const pad = def.pad || 1, span = len * (1 - def.leaf), n = Math.max(2, Math.round(span / .5));
     for (let i = 0; i <= n; i++) {
-      const t = Math.min(1, def.leaf + (1 - def.leaf) * ((i + (rand() - .5) * .7) / n));
-      if (t < def.leaf * .9) continue;
-      const o = curve.getPointAt(Math.max(0, t));
-      const tan = curve.getTangentAt(Math.max(0, Math.min(1, t)));
-      const side = V().crossVectors(tan, UP).normalize();
-      const s = (i % 2 ? 1 : -1);
-      const last = i >= n;
-      // shoots leave alternately to each side and turn up to the light
-      const dir = tan.clone().multiplyScalar(last ? 1 : .45 + rand() * .3)
-        .addScaledVector(side, last ? 0 : s * (.35 + rand() * .55))
-        .addScaledVector(UP, .35 + rand() * .65).normalize();
-      const L = (.42 + rand() * .55) * (.8 + .3 * pad) * (last ? .7 : 1);
-      const p1 = o.clone().addScaledVector(dir, L * .55), p2 = o.clone().addScaledVector(dir, L).addScaledVector(UP, L * .28);
-      twigs.push([o, p1, p2]);
-      const tc = new THREE.CatmullRomCurve3([o, p1, p2]);
-      const cnt = Math.round((9 + rand() * 6) * density);
-      for (let k = 0; k < cnt; k++) {
-        const u = .12 + .88 * Math.pow((k + .5) / cnt, .8);
-        const b = tc.getPointAt(Math.min(1, u)), bt = tc.getTangentAt(Math.min(1, u));
-        const az = k * 2.4 + rand();
-        const e1 = V().crossVectors(bt, Math.abs(bt.y) > .95 ? V(1, 0, 0) : UP).normalize(), e2 = V().crossVectors(bt, e1);
-        const spread = k >= cnt - 1 ? .1 : .55 + rand() * .55;
-        const d = bt.clone().multiplyScalar(Math.cos(spread))
-          .addScaledVector(e1, Math.cos(az) * Math.sin(spread)).addScaledVector(e2, Math.sin(az) * Math.sin(spread))
-          .addScaledVector(UP, .28).normalize();
-        const size = (.34 + rand() * .2) * (1 - .15 * u);
-        q.setFromUnitVectors(UP, d);
-        q.multiply(new THREE.Quaternion().setFromAxisAngle(UP, rand() * 6.28));
-        m.compose(b, q, V(size, size, size));
-        // hand-made occlusion: inside and underneath is darker
-        const lift = d.y * .5 + .5;
-        const ao = .42 + .36 * lift + .26 * u;
-        const old = rand();
-        sprigs.push({ m: m.clone(), ao: Math.min(1.08, ao), warm: rand(), brown: old < .012 });
+      const last = i === n, t = last ? 1 : Math.min(.98, def.leaf + (1 - def.leaf) * ((i + (rand() - .5) * .55) / n));
+      if (t < def.leaf * .85) continue;
+      const o = curve.getPointAt(t), tan = curve.getTangentAt(t), side = V().crossVectors(tan, UP).normalize(), s = i % 2 ? 1 : -1;
+      const dir = tan.clone().multiplyScalar(last ? 1 : .3 + rand() * .35).addScaledVector(side, last ? 0 : s * (.45 + rand() * .55)).addScaledVector(UP, .3 + rand() * .5).normalize();
+      const L = (.42 + rand() * .42) * (.75 + .3 * pad), end = o.clone().addScaledVector(dir, L);
+      twigs.push([[o, o.clone().addScaledVector(dir, L * .5).add(V(0, -.02, 0)), end], .032, .018]);
+      const e1 = V().crossVectors(dir, Math.abs(dir.y) > .95 ? V(1, 0, 0) : UP).normalize(), e2 = V().crossVectors(dir, e1);
+      const subs = Math.round((7.5 + rand() * 3) * pad), reach = .85 * (.8 + .25 * pad), core = o.clone().addScaledVector(dir, L * .85);
+      for (let k = 0; k < subs; k++) {
+        const az = k * 2.4 + rand() * .7, spread = k === 0 ? .1 : .5 + rand() * .85, u = .3 + .7 * rand();
+        const b0 = o.clone().addScaledVector(dir, L * u);
+        const d = dir.clone().multiplyScalar(Math.cos(spread)).addScaledVector(e1, Math.cos(az) * Math.sin(spread)).addScaledVector(e2, Math.sin(az) * Math.sin(spread)).addScaledVector(UP, .42).normalize();
+        const l2 = (.3 + rand() * .4) * (.8 + .25 * pad), b1 = b0.clone().addScaledVector(d, l2);
+        twigs.push([[b0, b0.clone().addScaledVector(d, l2 * .5), b1], .015, .009]);
+        const cnt = Math.round((8 + rand() * 4) * density);
+        for (let j = 0; j < cnt; j++) {
+          const v = (j + .6) / cnt, a2 = j * 2.4 + rand(), sp = j === cnt - 1 ? .08 : .75 + rand() * .45;
+          const f1 = V().crossVectors(d, Math.abs(d.y) > .95 ? V(1, 0, 0) : UP).normalize(), f2 = V().crossVectors(d, f1);
+          const dd = d.clone().multiplyScalar(Math.cos(sp)).addScaledVector(f1, Math.cos(a2) * Math.sin(sp)).addScaledVector(f2, Math.sin(a2) * Math.sin(sp)).addScaledVector(UP, .22).normalize();
+          put(b0.clone().addScaledVector(d, l2 * (.15 + .85 * v)), dd, (.25 + rand() * .11), core, reach);
+        }
       }
     }
   }
   return { sprigs, twigs };
+}
+
+/** Join many small static pieces into one, so the phone draws them in a single call. */
+function join(geos) {
+  let nv = 0, ni = 0; for (const g of geos) { nv += g.attributes.position.count; ni += g.index.count; }
+  const out = new THREE.BufferGeometry(), idx = new Uint32Array(ni); let vo = 0, io = 0;
+  for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = new Float32Array(nv * n); let o = 0; for (const g of geos) { a.set(g.attributes[k].array, o); o += g.attributes[k].array.length; } out.setAttribute(k, new THREE.BufferAttribute(a, n)); }
+  for (const g of geos) { const a = g.index.array; for (let i = 0; i < a.length; i++) idx[io + i] = a[i] + vo; io += a.length; vo += g.attributes.position.count; g.dispose(); }
+  out.setIndex(new THREE.BufferAttribute(idx, 1)); return out;
 }
 
 /* ---------- pot ---------- */
@@ -200,26 +201,24 @@ function potGeometry() {
     [3.2, 3.06, .8], [3.26, 3.24, .8], [3.36, 3.4, .8], [3.5, 3.45, .8], [3.62, 3.38, .75], [3.69, 3.2, .7], [3.68, 3.02, .65], [3.58, 2.9, .6], [3.3, 2.84, .5], [2.8, 2.8, .4],
   ];
   const A = 192, pos = [], col = [], idx = [];
-  const hi = new THREE.Color('#8f5122'), lo = new THREE.Color('#2a160c'), rim = new THREE.Color('#120d0b'), c = new THREE.Color();
+  const hi = new THREE.Color('#9c7046'), gold = new THREE.Color('#c79a60'), lo = new THREE.Color('#35211a'), rim = new THREE.Color('#2a1d14'), c = new THREE.Color();
   const fine = [];
-  for (let i = 0; i < prof.length - 1; i++) for (let k = 0; k < 3; k++) {
-    const u = k / 3; fine.push(prof[i].map((v, d) => v + (prof[i + 1][d] - v) * u));
+  for (let i = 0; i < prof.length - 1; i++) for (let k = 0; k < 4; k++) {
+    const u = k / 4; fine.push(prof[i].map((v, d) => v + (prof[i + 1][d] - v) * u));
   }
   fine.push(prof.at(-1));
+  const blot = (a, y) => Math.sin(a * 5 + y * 2.1 + Math.sin(a * 3 - y * 3) * 1.6) * .5 + Math.sin(a * 13 - y * 5 + Math.sin(a * 9 + y * 4) * 2) * .3 + Math.sin(a * 31 + y * 17 + Math.sin(y * 9 + a * 4) * 2) * .2;
   for (const [y, r, l] of fine) for (let j = 0; j <= A; j++) {
-    const a = j / A * Math.PI * 2;
-    const lobe = Math.pow(Math.abs(Math.sin(a * 4)), .42); // eight lobes with a soft crease between
-    const wave = y > 3.2 ? Math.sin(a * 8 + 1.2) * .035 + Math.sin(a * 3) * .02 : 0;
-    const rr = r * (1 - .062 * l * (1 - lobe));
+    const a = j / A * Math.PI * 2, up = y > 3.18;
+    const lobe = Math.pow(Math.abs(Math.sin(a * 4)), up ? .8 : .3); // eight broad lobes; the crease is a narrow line
+    const wave = up ? (Math.sin(a * 8 + 1.2) * .03 + Math.sin(a * 3 + .5) * .03 + Math.sin(a * 19) * .008) * Math.min(1, (y - 3.18) * 4) : 0;
+    const rr = r * (1 - (up ? .03 : .045) * l * (1 - lobe)) + (up ? Math.sin(a * 11 + 2) * .012 : blot(a, y) * .008);
     pos.push(Math.cos(a) * rr, y + wave, Math.sin(a) * rr);
-    // glaze runs dark in the creases, and breaks to bronze over the bellies
-    const drip = .5 + .5 * Math.sin(a * 23 + Math.sin(a * 7) * 3) * Math.sin(a * 5 + 1);
-    let g = Math.pow(lobe, 1.6) * (.62 + .38 * Math.sin(Math.min(1, y / 2.9) * Math.PI)) * (.8 + .2 * drip);
-    c.copy(lo).lerp(hi, g);
-    const run = 3.12 - drip * .75;
-    if (y > run) c.lerp(rim, Math.min(1, (y - run) * 2.2));
-    if (y > 3.18) c.copy(rim).lerp(hi, y > 3.6 ? .1 * drip : .02);
-    if (y < .2) c.multiplyScalar(.7);
+    const b = blot(a, y), run = 3.02 - (.5 + .5 * Math.sin(a * 17 + Math.sin(a * 6) * 3)) * .5;
+    c.copy(lo).lerp(hi, Math.pow(lobe, 1.2) * (.66 + .34 * b)).lerp(gold, Math.max(0, b - .35) * .5 * lobe);
+    if (y > run) c.lerp(rim, Math.min(.85, (y - run) * 1.6));
+    if (up) c.copy(rim).lerp(gold, Math.max(0, .1 + .11 * blot(a, y)));
+    if (y < .2) c.multiplyScalar(.6);
     col.push(c.r, c.g, c.b);
   }
   for (let i = 0; i < fine.length - 1; i++) for (let j = 0; j < A; j++) {
@@ -235,7 +234,7 @@ function potGeometry() {
 
 const soilY = (x, z) => {
   const d = Math.hypot(x - .2, z + .3);
-  return 3.14 + .3 * Math.exp(-d * d * .55) + Math.sin(x * 5.1 + z * 2) * .025 + Math.sin(z * 7.3 - x * 3) * .02 + Math.sin(x * 13 + z * 11) * .012;
+  return 3.1 + .38 * Math.exp(-d * d * .42) + Math.sin(x * 5.1 + z * 2) * .025 + Math.sin(z * 7.3 - x * 3) * .02 + Math.sin(x * 13 + z * 11) * .012;
 };
 function soilGeometry() {
   const R = 26, A = 72, pos = [], uv = [], idx = [];
@@ -275,7 +274,7 @@ export function createTree(host, { density = 1, still = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   host.append(renderer.domElement);
 
@@ -289,23 +288,36 @@ export function createTree(host, { density = 1, still = false } = {}) {
 
   // wood
   const [barkC, barkB] = barkMaps(rand);
-  const bark = new THREE.MeshStandardMaterial({ map: barkC, bumpMap: barkB, bumpScale: 2.2, roughness: .92 });
+  const bark = new THREE.MeshStandardMaterial({ map: barkC, bumpMap: barkB, bumpScale: 3.4, roughness: .9 });
+  const woodGeo = [];
   const limbs = LIMBS.map((def) => {
-    const pts = def.p.map((a) => V(...a));
-    const { g, curve, len } = taperTube(pts, def.r[0], def.r[1], rand, { rad: def.id === 'trunk' ? 18 : 11, knots: def.id === 'trunk' ? .13 : .1 });
-    const mesh = new THREE.Mesh(g, bark); mesh.castShadow = mesh.receiveShadow = true; root.add(mesh);
+    const pts = def.p.map((a, i) => { const p = V(...a); if (i > 1 && i < def.p.length - 1 && def.id !== 'trunk') p.add(V((rand() - .5) * .16, (rand() - .5) * .14, (rand() - .5) * .16)); return p; });
+    const trunk = def.id === 'trunk';
+    const { g, curve, len } = taperTube(pts, def.r[0], def.r[1], rand, { rad: trunk ? 20 : 12, knots: trunk ? .15 : .15, seg: Math.round((trunk ? 26 : 8) + (trunk ? 0 : curveLen(pts) * 11)) });
+    woodGeo.push(g);
     return { def, curve, len };
   });
   const { sprigs, twigs } = growFoliage(limbs, rand, density);
-  for (const t of twigs) {
-    const m = new THREE.Mesh(taperTube(t, .03, .014, rand, { seg: 5, rad: 5 }).g, bark); m.castShadow = true; root.add(m);
-  }
+  for (const [pts, a, b] of twigs) woodGeo.push(taperTube(pts, a, b, rand, { seg: 4, rad: 5 }).g);
   // old stubs where branches were cut
-  for (const [x, y, z, dx, dy, dz] of [[.18, 3.95, -.05, .5, .3, .9], [-.1, 4.3, -.3, -.7, .2, -.6]]) {
+  for (const [x, y, z, dx, dy, dz] of [[.18, 3.95, -.05, .5, .3, .9], [-.1, 4.3, -.3, -.7, .2, -.6], [-1.5, 5.1, .05, .1, .7, .7], [1.2, 4.6, 1.05, .8, .5, -.4]]) {
     const d = V(dx, dy, dz).normalize(), o = V(x, y, z);
-    const m = new THREE.Mesh(taperTube([o, o.clone().addScaledVector(d, .2), o.clone().addScaledVector(d, .36)], .1, .07, rand, { seg: 4, rad: 8 }).g, bark);
-    m.castShadow = true; root.add(m);
+    woodGeo.push(taperTube([o, o.clone().addScaledVector(d, .16), o.clone().addScaledVector(d, .3)], .09, .065, rand, { seg: 4, rad: 8 }).g);
   }
+  const woodMesh = new THREE.Mesh(join(woodGeo), bark); woodMesh.castShadow = woodMesh.receiveShadow = true; root.add(woodMesh);
+  // peeling flakes and the dry bases of old needles, which make the limbs look scaly up close
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.Float32BufferAttribute([-.35, 0, 0, .35, 0, 0, 0, 1, .32], 3)); fg.setIndex([0, 1, 2]); fg.computeVertexNormals();
+  const NF = 760, flakes = new THREE.InstancedMesh(fg, new THREE.MeshStandardMaterial({ roughness: .95, side: THREE.DoubleSide }), NF);
+  { const total = limbs.reduce((a, l) => a + l.len, 0), mm = new THREE.Matrix4(), cc = new THREE.Color(); let i = 0;
+    for (const l of limbs) for (let k = Math.floor(NF * l.len / total); k > 0 && i < NF; k--, i++) {
+      const t = rand(), c = l.curve.getPointAt(t), tan = l.curve.getTangentAt(t), r = l.def.r[0] + (l.def.r[1] - l.def.r[0]) * Math.pow(t, .8);
+      const a = V(rand() - .5, rand() - .5, rand() - .5), out = a.addScaledVector(tan, -a.dot(tan)).normalize(), side = V().crossVectors(tan, out).normalize(), h = .06 + rand() * .1;
+      mm.makeBasis(side.multiplyScalar(h * (.6 + rand() * .7)), tan.clone().multiplyScalar(h), out.clone().multiplyScalar(h)); mm.setPosition(c.addScaledVector(out, r * .96));
+      flakes.setMatrixAt(i, mm); flakes.setColorAt(i, cc.set(['#a98f7d', '#8a6c5a', '#c2ab98', '#6d5446', '#a87c66'][Math.floor(rand() * 5)]));
+    }
+    flakes.count = i; }
+  flakes.castShadow = flakes.receiveShadow = true; root.add(flakes);
 
   // foliage
   const wind = { value: 0 }, clock = { value: 0 };
@@ -323,19 +335,21 @@ export function createTree(host, { density = 1, still = false } = {}) {
       #endif
       mvPosition = modelViewMatrix * mvPosition;
       gl_Position = projectionMatrix * mvPosition;`);
+    // light both faces of a needle alike, or the ones seen from behind turn black
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
   };
   const leaves = new THREE.InstancedMesh(sprigGeometry(rand), leafMat, sprigs.length);
   const c = new THREE.Color();
   sprigs.forEach((s, i) => {
     leaves.setMatrixAt(i, s.m);
-    if (s.brown) c.setRGB(1.9, .82, .55); else c.setRGB(.92 + s.warm * .22, 1, 1.02 - s.warm * .2);
-    leaves.setColorAt(i, c.multiplyScalar(s.ao * 1.12));
+    if (s.brown) c.setRGB(1.8, .8, .55); else c.setRGB(.9 + s.warm * .22, 1, 1.06 - s.warm * .22);
+    leaves.setColorAt(i, c.multiplyScalar(s.ao * 1.1));
   });
   leaves.castShadow = leaves.receiveShadow = true; leaves.frustumCulled = false;
   root.add(leaves);
 
   // pot, soil, roots
-  const pot = new THREE.Mesh(potGeometry(), new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: .42, roughness: .3, clearcoat: 1, clearcoatRoughness: .13, side: THREE.DoubleSide, envMapIntensity: 1.5 }));
+  const pot = new THREE.Mesh(potGeometry(), new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: .62, roughness: .36, clearcoat: .9, clearcoatRoughness: .16, side: THREE.DoubleSide, envMapIntensity: 2.3 }));
   pot.castShadow = pot.receiveShadow = true; root.add(pot);
   const soilTex = new THREE.CanvasTexture(canvas(256, 256, (x, w, h) => {
     x.fillStyle = '#8a7a6a'; x.fillRect(0, 0, w, h);
@@ -354,32 +368,34 @@ export function createTree(host, { density = 1, still = false } = {}) {
     chips.setColorAt(i, c.set(['#3a281d', '#4b3425', '#6d4a31', '#2a1d15', '#8b6a4c'][Math.floor(rand() * (big ? 5 : 4.2))]));
   }
   chips.receiveShadow = chips.castShadow = true; root.add(chips);
-  const rootMat = new THREE.MeshStandardMaterial({ color: '#5a4638', roughness: .95 });
-  for (let i = 0; i < 95; i++) { // the fine feeder roots showing at the surface in the photos
-    let a = rand() * 6.28, x = .2 + Math.cos(a) * .22, z = -.3 + Math.sin(a) * .22; const pts = [];
-    const n = 4 + Math.floor(rand() * 4), thick = i < 9 ? .055 : .012 + rand() * .012;
+  const rootMat = new THREE.MeshStandardMaterial({ color: '#7d6654', roughness: .95 });
+  const rootGeo = [];
+  for (let i = 0; i < 230; i++) { // the fine feeder roots showing at the surface in the photos
+    let a = rand() * 6.28; const d0 = i < 9 ? .2 : rand() * 1.1; let x = .2 + Math.cos(a) * d0, z = -.3 + Math.sin(a) * d0; const pts = [];
+    const n = 4 + Math.floor(rand() * 4), thick = i < 9 ? .06 : .009 + rand() * .011;
     for (let k = 0; k < n; k++) {
-      pts.push(V(x, soilY(x, z) + (k === n - 1 ? -.03 : .03 + rand() * (i < 9 ? .02 : .13)), z));
-      a += (rand() - .5) * 1.5; const st = .16 + rand() * .22; x += Math.cos(a) * st; z += Math.sin(a) * st;
+      pts.push(V(x, soilY(x, z) + (k === n - 1 ? -.03 : .02 + rand() * (i < 9 ? .02 : .15)), z));
+      a += (rand() - .5) * 1.7; const st = .13 + rand() * .2; x += Math.cos(a) * st; z += Math.sin(a) * st;
     }
-    const m = new THREE.Mesh(taperTube(pts, thick, thick * .4, rand, { seg: 12, rad: 5 }).g, rootMat); m.castShadow = m.receiveShadow = true; root.add(m);
+    rootGeo.push(taperTube(pts, thick, thick * .4, rand, { seg: 9, rad: 4 }).g);
   }
+  const hair = new THREE.Mesh(join(rootGeo), rootMat); hair.castShadow = hair.receiveShadow = true; root.add(hair);
 
   // jiita: the low display board
   const wood = new THREE.CanvasTexture(canvas(512, 256, (x, w, h) => {
-    x.fillStyle = '#4b3122'; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 240; i++) { const y = rand() * h; x.strokeStyle = rand() < .5 ? `rgba(24,14,9,${rand() * .35})` : `rgba(136,92,60,${rand() * .22})`; x.lineWidth = .5 + rand() * 1.8; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .3, y + rand() * 10 - 5, w * .7, y + rand() * 14 - 7, w, y + rand() * 6 - 3); x.stroke(); }
+    x.fillStyle = '#3a281e'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 240; i++) { const y = rand() * h; x.strokeStyle = rand() < .5 ? `rgba(24,14,9,${rand() * .35})` : `rgba(120,88,64,${rand() * .16})`; x.lineWidth = .5 + rand() * 1.8; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .3, y + rand() * 10 - 5, w * .7, y + rand() * 14 - 7, w, y + rand() * 6 - 3); x.stroke(); }
   }));
   wood.colorSpace = THREE.SRGBColorSpace;
-  const shape = new THREE.Shape(); const bw = 5.1, bd = 3.55, br = .5;
+  const shape = new THREE.Shape(); const bw = 4.35, bd = 3.3, br = .7;
   shape.moveTo(-bw + br, -bd); shape.lineTo(bw - br, -bd); shape.quadraticCurveTo(bw, -bd, bw, -bd + br); shape.lineTo(bw, bd - br); shape.quadraticCurveTo(bw, bd, bw - br, bd); shape.lineTo(-bw + br, bd); shape.quadraticCurveTo(-bw, bd, -bw, bd - br); shape.lineTo(-bw, -bd + br); shape.quadraticCurveTo(-bw, -bd, -bw + br, -bd);
-  const bg = new THREE.ExtrudeGeometry(shape, { depth: .2, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3, curveSegments: 10 });
+  const bg = new THREE.ExtrudeGeometry(shape, { depth: .1, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3, curveSegments: 10 });
   wood.repeat.set(.09, .13); wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
   const board = new THREE.Mesh(bg, new THREE.MeshPhysicalMaterial({ map: wood, roughness: .5, clearcoat: .3, clearcoatRoughness: .35 }));
-  board.rotation.x = -Math.PI / 2; board.position.y = -.26; board.receiveShadow = board.castShadow = true;
+  board.rotation.x = -Math.PI / 2; board.position.y = -.16; board.receiveShadow = board.castShadow = true;
   scene.add(board);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 40), new THREE.ShadowMaterial({ opacity: .26 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -.32; floor.receiveShadow = true; scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -.22; floor.receiveShadow = true; scene.add(floor);
 
   // light
   const sun = new THREE.DirectionalLight('#fff1dc', 3.1);
@@ -455,7 +471,7 @@ export function createTree(host, { density = 1, still = false } = {}) {
     /** wind 0..1 */
     setWind(w) { wind.value = still ? 0 : w; wake(); },
     /** moisture 0..1: wet soil is dark, dry soil is pale */
-    setSoil(w) { soilMat.color.set('#b59a7c').lerp(new THREE.Color('#4a382b'), Math.max(0, Math.min(1, w))); soilMat.roughness = 1 - w * .35; wake(); },
+    setSoil(w) { soilMat.color.set('#b59a7c').lerp(new THREE.Color('#33261d'), Math.max(0, Math.min(1, w))); soilMat.roughness = 1 - w * .35; wake(); },
     /** mood: sun height 0..1, warmth 0..1, night */
     setLight({ day = 1, warm = .3, cloud = 0, side = -1 } = {}) {
       sun.color.set('#ffffff').lerp(new THREE.Color('#ffb070'), warm);

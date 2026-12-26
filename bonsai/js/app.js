@@ -68,7 +68,7 @@ function hourOf() {
 }
 function alcove(cls = '') {
   const w = st.weather?.now, sky = W.SKY(w?.code)[0];
-  return `<div class="toko ${cls}"><div class="window" data-sky="${sky}" data-hour="${hourOf()}"><div class="orb"></div>${HILLS}<i></i></div><div id="stage" role="img" aria-label="A 3D model of your juniper. Drag to turn it."></div>`;
+  return `<div class="toko ${cls}"><div class="window" data-sky="${sky}" data-hour="${hourOf()}"><div class="orb"></div>${HILLS}<i></i></div><div id="stage" role="img" aria-label="A 3D model of your juniper. Drag to turn it.">${tree ? '' : '<img src="icons/tree.webp" alt="">'}</div>`;
 }
 async function mountTree() {
   const host = $('#stage'); if (!host) return;
@@ -77,7 +77,8 @@ async function mountTree() {
     try { const m = await import('./tree3d.js'); if (!tree) tree = m.createTree($('#stage') || host, { still: calm }); else tree.moveTo($('#stage')); }
     catch (e) { treeFailed = true; console.warn('3D is not available', e); }
   }
-  if (treeFailed) { host.innerHTML = '<img src="icons/tree.png" alt="">'; return; }
+  if (treeFailed) return; // the still picture stays
+  $('#stage img')?.remove();
   dress();
 }
 function dress() {
@@ -87,7 +88,7 @@ function dress() {
   tree.setWind(Math.min(1, .12 + (w?.gust || 8) / 70));
   tree.setLight({ day: h === 'night' ? 0 : 1, warm: h === 'dusk' ? .9 : .25, cloud: (w?.cloud ?? 20) / 100 });
   tree.setFree(tab === 'learn');
-  if (tab === 'learn') lookAtPart(); else tree.look({ yaw: -.2, pitch: .34, dist: 34, target: [0, 3.15, 0] });
+  if (tab === 'learn') lookAtPart(); else tree.look({ yaw: -.2, pitch: .4, dist: 37, target: [0, 4.05, 0] });
 }
 
 /* ---------- Today ---------- */
@@ -96,11 +97,13 @@ function verdictCopy(v) {
   if (v.state === 'unknown') return ['Start with the soil', `Push a wooden chopstick two inches into the soil near the rim. Wait ten minutes, pull it out, and tell me what you find.`];
   if (v.hold === 'frozen') return ['Wait for the thaw', 'It’s due for water, but frozen roots can’t drink. Water at midday once it’s above freezing.'];
   if (v.hold === 'rain') return ['Let the rain do it', 'Enough rain is due today to water it for you. Check the soil once it passes.'];
+  const last = st.log.filter((e) => ['water', 'damp', 'dry', 'repot'].includes(e.type)).at(-1);
+  if (last?.type === 'dry' && now() - last.t < 18 * E.HOUR) return ['Water it now', `You found it dry. Give it ${much} in two slow rounds, five minutes apart, until water runs out below.`];
   if (v.state === 'water') return ['It’s probably thirsty', `Check the soil first. If the top inch is dry, give it ${much} in two slow rounds, until water runs out below.`];
   if (v.state === 'check') return ['Check the soil today', `If the top inch is dry, give it ${much} in two slow rounds. If it’s still damp and cool, wait.`];
   return ['Leave it be', `The soil should still be damp. Check it again ${when(v.nextCheck)}.`];
 }
-const GAUGE = (l) => (l == null ? 'Not measured yet' : l > .75 ? 'Soaked' : l > E.CHECK_AT ? 'Damp' : l > E.WATER_AT ? 'Drying' : 'Dry');
+const GAUGE = (l) => (l == null ? 'Not measured yet' : l > .85 ? 'Soaked' : l > E.CHECK_AT ? 'Damp' : l > E.WATER_AT ? 'Drying' : 'Dry');
 
 function taskList(items, prefix) {
   return `<ul class="tasks">${items.map((x) => { const k = `${prefix}:${x.id}`, d = st.done[k] > 0; return `<li class="${d ? 'done' : ''}"><button class="tick ${justTicked === k ? 'now' : ''}" lang="ja" data-act="tick" data-k="${k}" aria-pressed="${d}" aria-label="${esc(x.title)}: ${d ? 'done' : 'not done'}">済</button><div><h3>${esc(x.title)}</h3><p>${esc(x.why)}</p></div></li>`; }).join('')}</ul>`;
@@ -116,9 +119,10 @@ function week(v) {
   const t0 = E.isoDay(now()), list = days().filter((d) => d.date >= t0).slice(0, 7);
   if (!list.length) return '';
   const lo = Math.min(...list.map((d) => d.lo)), hi = Math.max(...list.map((d) => d.hi)), sp = Math.max(1, hi - lo), chk = E.isoDay(Math.max(v.nextCheck, now()));
+  const told = new Set(todayAlerts().map((a) => a.kind)); // explain each kind of weather once, then just name it
   return `<ul class="week">${list.map((d) => {
     const al = d.date === t0 ? [] : E.alerts(S(), d), [sk, name] = W.SKY(d.code), c = d.date === chk;
-    const say = [c ? `<p class="drop">Soil check${v.state === 'rest' ? ' due' : ''}</p>` : '', d.rain >= 1 ? `<p class="soft">${mm(d.rain)} of rain</p>` : '', ...al.map((a) => `<p><b>${a.title}.</b> ${esc(a.body)}</p>`)].join('');
+    const say = [c ? `<p class="drop">Soil check${v.state === 'rest' ? ' due' : ''}</p>` : '', d.rain >= 1 ? `<p class="soft">${mm(d.rain)} of rain</p>` : '', ...al.filter((a) => !(a.kind === 'raincover' && told.has(a.kind))).map((a) => { const seen = told.has(a.kind); told.add(a.kind); return `<p><b>${a.title}${seen ? '' : '.'}</b>${seen ? '' : ` ${esc(a.body)}`}</p>`; })].join('');
     return `<li><div class="row"><span>${d.date === t0 ? 'Today' : fmt(E.parseDay(d.date), { weekday: 'short' })}</span><span title="${name}" role="img" aria-label="${name}">${icon(sk)}</span><span class="num lo">${deg(d.lo)}</span><span class="range" style="--l:${((d.lo - lo) / sp * 100).toFixed(1)}%;--r:${((hi - d.hi) / sp * 100).toFixed(1)}%"><i></i></span><span class="num">${deg(d.hi)}</span></div>${say ? `<div class="say">${say}</div>` : ''}</li>`;
   }).join('')}</ul>`;
 }
@@ -135,16 +139,18 @@ function today() {
     <h1>${h}</h1>${now() - sealed < 4000 ? '<div class="seal" lang="ja" aria-hidden="true">済</div>' : ''}
     <p>${esc(p)}</p>
     <div class="stick" role="img" aria-label="Estimated moisture: ${GAUGE(v.level)}"><span style="--lv:${v.level ?? 0}"></span></div>
-    <div class="scale"><span>${GAUGE(v.level)}</span><span>${v.level == null ? '' : 'Estimate'}</span></div>
+    <div class="scale"><span>${GAUGE(v.level)}</span><span>${v.level == null ? '' : st.weather ? 'Estimated from your weather' : 'Estimated from the season'}</span></div>
     <div class="acts">${v.state === 'unknown'
     ? '<button class="btn" data-act="log" data-type="damp">It’s damp</button><button class="btn" data-act="log" data-type="dry">It’s dry</button><button class="btn fill wide" data-act="log" data-type="water">I just watered it</button>'
     : '<button class="btn fill wide" data-act="log" data-type="water">I watered it</button><button class="btn" data-act="log" data-type="damp">Soil is damp</button><button class="btn" data-act="log" data-type="dry">Soil is dry</button>'}</div>
     ${todayAlerts().map((a) => `<div class="warn" data-sev="${a.sev}"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></div>`).join('')}
   </section>
-  <section><h2>${hasPlace ? 'The week ahead' : 'Where does it live?'}</h2>${st.weather ? week(v) + wxNote() : placeForm()}</section>
-  ${fw.length ? `<section><h2>Its first week with you</h2>${taskList(FIRST_WEEK, 'fw')}</section>` : ''}
-  <section><h2>This ${esc(MONTHS[new Date(now()).getMonth()])}</h2><p class="soft" style="margin-bottom:12px">${esc(TASKS[m].mood)}</p>${taskList([...TASKS[m].do, ...MONTHLY], monthKey())}</section>`;
+  <section><h2>${hasPlace ? 'The week ahead' : 'Where does it live?'}</h2>${st.weather ? (S().exposed == null ? coverAsk() : '') + week(v) + wxNote() : placeForm()}</section>
+  ${fw.length ? `<section><h2>Its first week with you</h2><p class="soft" style="margin-bottom:12px">Eight small things, most important first. Tap the circle to stamp each one done.</p>${taskList(FIRST_WEEK, 'fw')}</section>` : `<section><h2>This ${esc(MONTHS[new Date(now()).getMonth()])}</h2><p class="soft" style="margin-bottom:12px">${esc(TASKS[m].mood)}</p>${taskList([...TASKS[m].do, ...MONTHLY], monthKey())}</section>`}
+  ${homeTip()}`;
 }
+const coverAsk = () => '<div class="warn" style="margin:0 0 16px"><h3>Does rain reach the pot?</h3><p>It changes how I read the forecast.</p><div class="acts"><button class="btn" data-act="cover" data-v="1">Yes, open sky</button><button class="btn" data-act="cover" data-v="0">No, it’s covered</button></div></div>';
+const homeTip = () => (inClaude || navigator.standalone || matchMedia('(display-mode: standalone)').matches || !/iPhone|iPad/.test(navigator.userAgent) ? '' : '<section><h2>Keep it on your Home Screen</h2><p>In Safari, tap the Share button, then “Add to Home Screen”. It opens full screen, works without a signal, and your diary is safer there.</p></section>');
 function wxNote() {
   const w = st.weather, mins = Math.round((now() - w.at) / 60e3), old = mins > 60 * 20;
   const by = { 'open-meteo': 'Open-Meteo', 'met.no': 'MET Norway', claude: 'a web search by Claude' }[w.source];
@@ -193,7 +199,7 @@ function journal() {
   return `<div class="term" style="grid-template-columns:1fr"><div><h1>${esc(treeName())}</h1><p>Day ${since} together. Watered ${n} ${n === 1 ? 'time' : 'times'}.</p></div></div>
   <section><div class="acts" style="margin-top:0"><button class="btn fill" data-act="photo">Add a photo</button><button class="btn" data-act="note">Write a note</button></div><input type="file" id="file" accept="image/*" hidden></section>
   ${ph.length > 1 ? `<section><h2>Then and now</h2><div class="cmp"><img data-photo="${ph[0].id}" alt="First photo"><img data-photo="${ph.at(-1).id}" alt="Latest photo"></div><input type="range" id="cmp" min="0" max="100" value="50" aria-label="Slide between the first and latest photo"><div class="scale"><span>${fmt(ph[0].t, { month: 'short', day: 'numeric', year: 'numeric' })}</span><span>${fmt(ph.at(-1).t, { month: 'short', day: 'numeric', year: 'numeric' })}</span></div></section>` : ''}
-  <section><h2>Going away?</h2><p>Give me the dates and I’ll work out when someone needs to water, and write them a note.</p>
+  <section><h2>Going away?</h2><p>Give me the dates and I’ll work out when someone needs to check the soil, and write them a note.</p>
     <form data-form="trip" style="margin-top:14px"><div class="two"><label>Leaving<input type="date" id="trip-a" name="a" min="${t}" required></label><label>Back<input type="date" id="trip-b" name="b" min="${t}" required></label></div><button class="btn" style="width:100%;margin-top:10px">Plan it</button></form><div id="trip-out"></div></section>
   <section><h2>Diary</h2>${L.length ? `<ul class="log">${L.slice(0, 120).map((e) => `<li><div><b>${KIND[e.type]}</b><br><span class="small soft">${fmt(e.t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></div><button class="del" data-act="del" data-id="${esc(e.id)}" aria-label="Delete this entry">Delete</button>${e.text ? `<p style="grid-column:1/-1;white-space:pre-wrap">${esc(e.text)}</p>` : ''}${e.type === 'photo' ? `<img data-photo="${esc(e.id)}" alt="Your tree on ${longDay(e.t)}" loading="lazy">` : ''}</li>`).join('')}</ul>` : '<p class="soft">Nothing yet. A first photo is a good way to begin.</p>'}</section>`;
 }
@@ -248,6 +254,7 @@ const ACT = {
   part({ i }) { part = +i; render(true); },
   month({ i }) { monthSel = +i; render(true); },
   settings, close() { sheet.close(); },
+  cover({ v }) { setS({ exposed: v === '1' }); render(true); },
   refresh() { refresh(true); },
   photo() { $('#file').click(); },
   note() { openSheet('Write a note', `<form data-form="note" style="display:grid;gap:12px"><textarea id="note-text" name="text" aria-label="Note" placeholder="New growth, a trim, something odd…" required></textarea><label>Kind<select id="note-kind" name="kind"><option value="note">Note</option><option value="trim">Trimmed</option><option value="feed">Fed</option><option value="repot">Repotted</option></select></label><button class="btn fill">Save note</button></form>`); },
@@ -285,9 +292,9 @@ function reminders() {
 function tripOut(a, b) {
   const r = E.trip(S(), st.log, days(), a, b, now()), el = $('#trip-out');
   if (!r) { el.innerHTML = '<p style="margin-top:12px">The return date is before you leave. Check the dates.</p>'; return; }
-  const list = r.waterOn.map((d) => longDay(E.parseDay(d))), much = E.amount(S()).text;
-  const note = `Hello! Thank you for looking after ${S().name || 'my juniper bonsai'}.\n\n${list.length ? `Please check it on:\n${list.map((x) => `- ${x}`).join('\n')}` : 'It shouldn’t need water while I’m away, but please look at it once.'}\n\nPush a wooden chopstick two inches into the soil near the rim and wait ten minutes. If it comes out damp, leave it. If it’s dry, pour ${much} slowly over the soil, wait five minutes, and pour the same again. Water should run out of the bottom.\n\nPlease keep it outside. If it goes above ${us() ? '90°F' : '32°C'}, move it to the shade. If it’s very windy, set it on the ground by the wall.`;
-  el.innerHTML = `<p style="margin-top:14px">${list.length ? `Soak it as you leave. Someone should then water on <b>${esc(list.join(', '))}</b>.` : `Soak it as you leave. It should be fine for ${r.nights} ${r.nights === 1 ? 'night' : 'nights'}.`}${r.guessed ? ' Part of your trip is past the forecast, so I used typical weather. Check again just before you go.' : ''}</p><div class="warn"><p id="sitter" style="white-space:pre-wrap">${esc(note)}</p></div><button class="btn fill" style="width:100%;margin-top:10px" data-act="sitter">${navigator.share && !inClaude ? 'Send this note' : 'Copy this note'}</button>`;
+  const list = r.checkOn.map((d) => longDay(E.parseDay(d))), much = E.amount(S()).text;
+  const note = `Hello! Thank you for looking after ${S().name || 'my juniper bonsai'}.\n\n${list.length ? `Please check it on:\n${list.map((x) => `- ${x}`).join('\n')}` : 'It shouldn’t need water while I’m away, but please look in on it if you can.'}\n\nPush a wooden chopstick two inches into the soil near the rim and wait ten minutes. If it comes out damp, leave it. If it’s dry, pour ${much} slowly over the soil, wait five minutes, and pour the same again. Water should run out of the bottom.\n\nPlease keep it outside. If it goes above ${us() ? '90°F' : '32°C'}, move it to the shade. If it’s very windy, set it on the ground by the wall.`;
+  el.innerHTML = `<p style="margin-top:14px">${list.length ? `Soak it as you leave. Someone should check the soil on <b>${esc(list.join(', '))}</b>, and water if it’s dry.` : `Soak it as you leave. It should be fine for ${r.nights} ${r.nights === 1 ? 'night' : 'nights'}.`}${r.guessed ? ' Part of your trip is past the forecast, so I used typical weather. Check again just before you go.' : ''}</p><div class="warn"><p id="sitter" style="white-space:pre-wrap">${esc(note)}</p></div><button class="btn fill" style="width:100%;margin-top:10px" data-act="sitter">${navigator.share && !inClaude ? 'Send this note' : 'Copy this note'}</button>`;
 }
 
 const FORM = {

@@ -39,7 +39,7 @@ export function season(t) {
 
 // What the tree wants, month by month (northern months). 0 none .. 3 most.
 export const YEAR = [
-  { id: 'water', name: 'Water', v: [1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1], say: ['', 'Every 4 to 8 days', 'Every 2 to 4 days', 'Daily in heat'] },
+  { id: 'water', name: 'Water', v: [1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1], say: ['', 'Every 4 to 7 days', 'Every 2 to 4 days', 'Daily in heat'] },
   { id: 'feed', name: 'Feed', v: [0, 0, 1, 3, 3, 2, 0, 1, 3, 2, 0, 0], say: ['None', 'Half strength', 'Lightly', 'As the label says'] },
   { id: 'trim', name: 'Trim', v: [0, 1, 1, 1, 2, 3, 1, 1, 2, 1, 0, 0], say: ['Leave it', 'Dead bits and structure only', 'Long shoots', 'Main tidy-up'] },
   { id: 'wire', name: 'Wire', v: [2, 2, 1, 0, 0, 0, 0, 0, 1, 3, 3, 2], say: ['Too active', 'Possible', 'Good', 'Best'] },
@@ -50,7 +50,7 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 
 const t = (id, title, why) => ({ id, title, why });
 export const TASKS = [
-  { mood: 'Deep rest. Growth has stopped and the color may go dull or slightly bronze. Both are normal.', do: [t('wsoil', 'Check soil twice a week', 'Winter is when most gift junipers are drowned, or forgotten.'), t('fallen', 'Pick fallen needles off the soil', 'They hold damp against the trunk and shelter pests.'), t('supplies', 'Order bonsai soil', 'You’ll want it on hand if you repot in early spring.')] },
+  { mood: 'Deep rest. Growth has stopped and the color may go dull or slightly bronze. Both are normal.', do: [t('wsoil', 'Check soil every four or five days', 'Winter is when most gift junipers are drowned, or forgotten.'), t('fallen', 'Pick fallen needles off the soil', 'They hold damp against the trunk and shelter pests.'), t('supplies', 'Order bonsai soil', 'You’ll want it on hand if you repot in early spring.')] },
   { mood: 'Still resting, but buds are getting ready.', do: [t('drainq', 'Decide whether it needs repotting', 'Yes if water sits on top, roots circle the pot, or there’s no drain hole. Otherwise wait a year.'), t('dead', 'Remove dead twigs', 'Snap or cut anything brown and brittle back to live wood.'), t('mite1', 'Tap test for spider mites', 'Tap a branch over white paper. Moving specks mean mites.')] },
   { mood: 'Waking up. This is the repotting window, just before new growth.', do: [t('repot', 'Repot now if you’re going to', 'Take no more than a third of the roots, and never wash a juniper’s roots bare.'), t('feed1', 'Start feeding at half strength', 'Only once you see fresh green tips. Wait six weeks after repotting.'), t('sun', 'Move it back into full sun', 'If you sheltered it for winter, take a week to do it.')] },
   { mood: 'Bright new tips appear everywhere. The tree is spending what it saved.', do: [t('feed2', 'Feed every two weeks', 'A balanced liquid at label strength, on soil that’s already damp.'), t('water4', 'Check soil every other day', 'New growth drinks more than you expect.'), t('mite2', 'Tap test for spider mites', 'Warm, dry spring air is when they begin.')] },
@@ -61,7 +61,7 @@ export const TASKS = [
   { mood: 'A second, gentler burst of growth.', do: [t('feed9', 'Start autumn feeding', 'This is what the tree lives on through winter.'), t('trim9', 'Light tidy', 'Long shoots only.'), t('turn9', 'Give it more sun again', 'As afternoons cool, move it back to full light.')] },
   { mood: 'The best month to set branches with wire.', do: [t('wire', 'Try wiring one small branch', 'Use aluminum wire at 45 degrees, bend slowly, and take it off before it bites, usually within 3 to 6 months.'), t('clean', 'Clean out the inside', 'Remove old brown needles from the shaded interior. Some browning there is natural.'), t('feed10', 'Last feeds', 'Ease off by the end of the month.')] },
   { mood: 'Slowing down. It needs the cold, so resist bringing it in.', do: [t('stopfeed', 'Stop feeding', 'Late growth is soft and frost burns it.'), t('spot', 'Choose its winter spot', 'Outside, bright, out of the wind.'), t('water11', 'Stretch out watering', 'Check as often, water less.')] },
-  { mood: 'Resting. Your whole job is soil, light and leaving it alone.', do: [t('wsoil', 'Check soil twice a week', 'Cool, damp soil dries slowly. Check before you pour.'), t('nowarm', 'Keep it outside', 'It needs weeks of cool nights. A warm living room starves it slowly.'), t('plan', 'Know your freeze plan', 'Pick the wall or garage it will go to if a hard freeze is forecast.')] },
+  { mood: 'Resting. Your whole job is soil, light and leaving it alone.', do: [t('wsoil', 'Check soil every four or five days', 'Cool, damp soil dries slowly. Check before you pour.'), t('nowarm', 'Keep it outside', 'It needs weeks of cool nights. A warm living room starves it slowly.'), t('plan', 'Know your freeze plan', 'Pick the wall or garage it will go to if a hard freeze is forecast.')] },
 ];
 export const MONTHLY = [t('photo', 'Take this month’s photo', 'Same spot, same side. Junipers fade so slowly that only photos show it.'), t('turn', 'Give the pot a quarter turn', 'So that every side gets sun.')];
 
