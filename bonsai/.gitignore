@@ -3,3 +3,4 @@ widget/*.svg
 widget/index.html
 widget/start.js
 widget/kept/
+widget/.rounds.json
