@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { parseForecast, parseMet, fromClaude, mergeDays, SKY } from '../js/weather.js';
 import { tidy, merge, blank } from '../js/store.js';
 import { calendar } from '../js/ics.js';
-import { season, YEAR, TASKS, SEKKI } from '../js/almanac.js';
 
 const fx = (f) => JSON.parse(readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
 const sane = (w) => { assert.ok(w.days.length >= 7); for (const d of w.days) { assert.match(d.date, /^\d{4}-\d\d-\d\d$/); assert.ok(d.hi >= d.lo && d.hi < 50 && d.lo > -40); assert.ok(d.et0 >= 0 && d.et0 < 12); assert.ok(d.rain >= 0 && d.gust >= 0 && d.gust < 200); } assert.equal(new Set(w.days.map((d) => d.date)).size, w.days.length); assert.equal(typeof w.now.temp, 'number'); };
@@ -38,9 +37,4 @@ test('calendar file is well formed', () => {
   const c = calendar([{ id: 'a', t: Date.UTC(2026, 0, 1), title: 'Check, the; soil', text: '木'.repeat(80) + '\nx' }]);
   assert.match(c, /SUMMARY:Check\\, the\\; soil/); assert.ok(c.endsWith('END:VCALENDAR\r\n'));
   for (const l of c.split('\r\n')) assert.ok(new TextEncoder().encode(l).length <= 75, l);
-});
-test('almanac covers every day of a leap year and wraps at new year', () => {
-  for (let i = 0; i < 366; i++) { const t = new Date(2028, 0, 1 + i, 12).getTime(), s = season(t); assert.ok(s.end >= new Date(2028, 0, 1 + i).getTime() && s.end - t < 7 * 864e5, new Date(t).toDateString()); }
-  assert.equal(season(new Date(2026, 11, 31).getTime()).kanji, '麋角解'); assert.equal(season(new Date(2027, 0, 2).getTime()).kanji, '雪下出麦');
-  assert.equal(SEKKI.length, 24); assert.equal(TASKS.length, 12); for (const y of YEAR) assert.equal(y.v.length, 12);
 });

@@ -39,6 +39,12 @@ export function merge(a, b) {
   return { ...a, born: Math.min(a.born, b.born), settings: b.settings.at > a.settings.at ? b.settings : a.settings, gone, done, log: [...m.values()].sort((x, y) => x.t - y.t) };
 }
 
+/** Small things that matter only on this phone, only for now: a chopstick in the soil, today's check. */
+export const brief = {
+  get(k) { try { return JSON.parse(ls.get(`bonsai.${k}`)); } catch { return null; } },
+  set(k, v) { ls.set(`bonsai.${k}`, JSON.stringify(v)); },
+};
+
 export function load() { try { return tidy(JSON.parse(ls.get(KEY))); } catch { return blank(); } }
 export const save = (st) => ls.set(KEY, JSON.stringify(st));
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

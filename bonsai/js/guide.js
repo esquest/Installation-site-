@@ -47,14 +47,3 @@ export const GUIDE = [
     'Juniper isn’t food. Chewing it can cause vomiting or diarrhea in cats and dogs, and the oils are more potent than the plant. If a pet eats some, call your vet or, in the US, ASPCA Animal Poison Control at (888) 426-4435. A fee may apply.',
     'The needles prick and the sap can irritate skin, so thin gloves help when you trim.'] },
 ];
-
-export const SIGNS = [
-  { sign: 'Tips are turning yellow or brown', cause: 'Usually too much water, or not enough.', check: 'Do the chopstick test. Wet and sour-smelling points to rot. Bone dry points to thirst.', act: 'Wet: stop watering, check the drain hole, and give it more sun and air. Dry: stand the pot in an inch of water for ten minutes, let it drain, then keep it in bright shade for a few days.' },
-  { sign: 'Whole tree looks dull, gray-green', cause: 'In winter this is often just rest. In warm months it’s a warning.', check: 'Bend a tip. Soft and springy is alive. Scratch a twig: green underneath is good.', act: 'If it’s winter and the twigs are springy, wait. If the needles are brittle and shed when you brush them, that part has died.' },
-  { sign: 'Bronze or purple tint in winter', cause: 'Cold color. Many junipers do this.', check: 'Needles still feel firm and don’t fall.', act: 'Nothing. Green comes back in spring.' },
-  { sign: 'Brown needles inside, near the trunk', cause: 'Old needles that no longer get light.', check: 'The outer tips are still bright.', act: 'Normal. Pick them off so that air and light get in.' },
-  { sign: 'Dusty, speckled needles or fine webs', cause: 'Spider mites.', check: 'Tap a branch over white paper and look for specks that crawl.', act: 'Spray hard with water, especially underneath, every three days for two weeks. If they persist, use insecticidal soap on a cool, cloudy day.' },
-  { sign: 'One branch is brown, the rest is fine', cause: 'A break, a wire that’s too tight, or tip blight.', check: 'Scratch the bark along the branch to find where green starts.', act: 'Cut back to green wood, and wipe your scissors with alcohol after every cut.' },
-  { sign: 'White threads in the soil', cause: 'Helpful root fungus.', check: 'It’s on the roots and smells like a forest floor.', act: 'Leave it. It’s a good sign.' },
-  { sign: 'Water sits on top or runs off', cause: 'Packed soil, or a blocked or missing drain hole.', check: 'Look under the pot while you pour.', act: 'Clear the hole. If soil has gone hard and dry, stand the pot in water for ten minutes to wet it again.' },
-];

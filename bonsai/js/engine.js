@@ -97,16 +97,6 @@ export function verdict(s, log, days, now) {
   return out;
 }
 
-/** A soil check that disagrees with the estimate moves the drying speed toward what was found. */
-export function learn(s, log, days, found, now) {
-  const f = s.factor || 1, e = lastSoil(log, now);
-  if (!e || now - e.t < 12 * HOUR) return f;
-  const lv = level(s, log, days, now);
-  if (found === 'damp' && lv < .55) return clamp(f * (lv < .25 ? .75 : .87), .4, 2.2);
-  if (found === 'dry' && lv > .25) return clamp(f * (lv > .5 ? 1.35 : 1.15), .4, 2.2);
-  return f;
-}
-
 /** One full watering: about a fifth of the soil's volume, so that some runs out below. */
 export function amount(s) {
   const r = (s.potW - .7) / 2, h = Math.max(1, s.potH - .6);
@@ -132,25 +122,3 @@ export function alerts(s, d) {
     : A('raincover', 1, 'Rain it won’t feel', 'Your tree sits under cover. Set it out in the rain for an hour if you can: rainwater rinses salts from the soil.'));
   return a.sort((x, y) => y.sev - x.sev);
 }
-
-/** Days within a trip when somebody has to check the soil, if it is soaked on the way out. */
-export function trip(s, log, days, from, to, now) {
-  const a = parseDay(from), b = parseDay(to);
-  if (!(b >= a)) return null;
-  const map = indexDays(days), checkOn = [];
-  let t = Math.max(now, a + 9 * HOUR), lv = 1;
-  const end = b + 18 * HOUR;
-  while (t < end) {
-    const r = run(s, lv, t, end, map, CHECK_AT);
-    r.t = Math.min(r.t, addDays(t, MAX_GAP));
-    if (r.t >= end) break;
-    checkOn.push(isoDay(r.t)); lv = 1; t = Math.max(r.t, t + HOUR);
-  }
-  return { nights: Math.round((b - a) / DAY), checkOn: [...new Set(checkOn)], guessed: ![...map.keys()].some((k) => k >= to) };
-}
-
-/** Nights at or below 10 °C in the last 30 days: the rest a juniper needs each winter. */
-export const coolNights = (days, now) => {
-  const a = isoDay(addDays(now, -30)), b = isoDay(now);
-  return (days || []).filter((d) => d.date >= a && d.date < b && d.lo <= 10).length;
-};

@@ -1,22 +1,35 @@
-{"skill": "fdf2773c.efb13941", "harness": "1.1", 
-  "name": "Bonsai Care",
-  "prompt": "I was gifted a juniper bonsai and know nothing about its care. Track the weather and tell me how to respond, how much water, and what to do. Make the design simpler, clean and beautiful, inspired by Japanese design, and turn it into a widget for my iPhone.",
-  "look": {
-    "level": 3,
-    "style": "Pot is the gauge",
-    "idea": "Whether the bonsai needs you, and when",
-    "hero": "The verdict in 2 or 3 words beside the tree, whose pot shows the soil's water",
-    "archetype": "level",
-    "palette": "pale leaf green, pine, water blue, red sun when it needs you",
-    "type": "rounded, 17 to 20 bold over 13"
+{
+ "skill": "fdf2773c.be076ecf",
+ "harness": "1.1",
+ "name": "Bonsai Care",
+ "prompt": "I was gifted a juniper bonsai and know nothing about its care. Track the weather and tell me how to respond, how much water, and what to do. Make the design simpler, clean and beautiful, inspired by Japanese design, and turn it into a widget for my iPhone.",
+ "look": {
+  "level": 3,
+  "style": "Pot is the gauge",
+  "idea": "Whether the bonsai needs you, and when",
+  "hero": "The verdict in 2 or 3 words beside the tree, whose pot shows the soil's water",
+  "archetype": "level",
+  "palette": "pale leaf green, pine, water blue, red sun when it needs you",
+  "type": "rounded, 17 to 20 bold over 13"
+ },
+ "hosts": [
+  "api.open-meteo.com",
+  "geocoding-api.open-meteo.com"
+ ],
+ "location": true,
+ "settings": [],
+ "input": true,
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 180
   },
-  "hosts": ["api.open-meteo.com", "geocoding-api.open-meteo.com"],
-  "location": true,
-  "settings": [],
-  "input": true,
-  "connector": null,
-  "updates": [
-    {"kind": "poll", "origin": "inferred", "minutes": 180},
-    {"kind": "clock", "origin": "inferred", "every": 1440}
-  ]
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
 }

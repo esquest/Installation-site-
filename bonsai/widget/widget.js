@@ -61,7 +61,7 @@ function line(ctx, s) {
   const metric = ctx.units.system === "metric";
   if (s.state === "water") return metric ? "About 300 ml" : "About 1¼ cups";
   if (s.state === "frozen") return "Frozen soil";
-  if (s.state === "check") return metric ? "5 cm down" : "2 inches down";
+  if (s.state === "check") return ctx.family !== "small" ? "Use a chopstick" : metric ? "5 cm down" : "2 inches down";
   return "Check " + when(ctx, s);
 }
 const when = (ctx, s) => (s.next === s.today ? "tonight" : s.next === s.today + 1 && ctx.family !== "small" ? "tomorrow" : sayDay(s.next, ctx.locale, { weekday: "short" }));
@@ -155,8 +155,8 @@ widget = {
     const days = d.time.map((date, i) => ({ day: dayOf(date), hi: d.temperature_2m_max[i], lo: d.temperature_2m_min[i], rain: d.precipitation_sum?.[i] ?? 0, gust: d.wind_gusts_10m_max?.[i] ?? 0, rh: d.relative_humidity_2m_min?.[i] ?? 50, et: d.et0_fao_evapotranspiration?.[i] ?? undefined, code: d.weather_code?.[i] ?? 1 })).filter(x => x.hi != null && x.lo != null);
     ctx.state.sky = { at: ctx.now, lat, place: spot.place, days };
   },
-  // Midnight moves the days on, 8 and 20 o'clock begin and end the hours for a check.
-  timeline(ctx) { const d = new Date(ctx.now); return [0, 1, 2, 3].flatMap(i => TICKS.map(h => new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, h).getTime() + 1000)).filter(x => x > ctx.now).map(x => ({ at: x, state: {} })); },
+  // Midnight moves the days on, 8 and 20 o'clock begin and end the hours for a check, and weather 6 hours old starts to show its age.
+  timeline(ctx) { const d = new Date(ctx.now), old = (ctx.state.sky?.at ?? 0) + 6 * 3600000 + 1000; return [old, ...[0, 1, 2, 3].flatMap(i => TICKS.map(h => new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, h).getTime() + 1000))].filter(x => x > ctx.now).sort((a, b) => a - b).map(x => ({ at: x, state: {} })); },
   relevantNow(ctx) { const h = hourOf(ctx.now, ctx.timeZone); return soil(ctx).state !== "rest" && h >= 8 && h < 20; },
   actions: {
     log(ctx, { kind }) {

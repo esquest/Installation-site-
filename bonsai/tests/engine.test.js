@@ -63,19 +63,6 @@ test('undated future log entries are ignored', () => {
   assert.equal(E.level(S, [{ type: 'water', t: T0 + 5 * D }], days(3), T0), null);
 });
 
-test('a soil check teaches the model, within limits', () => {
-  const log = [{ type: 'water', t: T0 - 4 * D }], w = days(8, {}, -4);
-  const damp = E.learn(S, log, w, 'damp', T0), dry = E.learn(S, log, w, 'dry', T0);
-  assert.ok(damp < 1, `damp ${damp}`); 
-  assert.ok(dry > 1, `dry ${dry}`);
-  let s = { ...S }; for (let i = 0; i < 50; i++) s.factor = E.learn(s, log, w, 'dry', T0);
-  assert.ok(s.factor <= 2.2);
-  s = { ...S }; for (let i = 0; i < 50; i++) s.factor = E.learn(s, log, w, 'damp', T0);
-  assert.ok(s.factor >= .4);
-});
-test('a check right after watering teaches nothing', () => {
-  assert.equal(E.learn(S, [{ type: 'water', t: T0 - 2 * H }], days(3), 'damp', T0), 1);
-});
 test('still damp quiets the reminder for a while, dry says water', () => {
   const w = days(20, {}, -6);
   const base = [{ type: 'water', t: T0 - 6 * D }];
@@ -122,27 +109,11 @@ test('alerts tolerate missing fields from a weather source', () => {
   assert.deepEqual(E.alerts(S, { date: '2026-12-26', hi: 18, lo: 9 }), []);
 });
 
-test('trip plan lists the days someone must check', () => {
-  const log = [{ type: 'water', t: T0 }];
-  const summer = E.trip(S, log, days(14, { et0: 7, hi: 34 }), E.isoDay(T0 + D), E.isoDay(T0 + 8 * D), T0);
-  const winter = E.trip(S, log, days(14, { et0: 1.5 }), E.isoDay(T0 + D), E.isoDay(T0 + 3 * D), T0);
-  assert.ok(summer.checkOn.length >= 4, `${summer.checkOn}`);
-  assert.equal(winter.checkOn.length, 0);
-  assert.equal(summer.nights, 7);
-});
 test('nobody goes more than five days without touching the soil, however slow the estimate', () => {
   const slow = { ...S, factor: .4, soil: 'potting' }, w = days(30, { et0: .3 }), log = [{ type: 'water', t: T0 }];
   assert.equal(E.verdict(slow, log, w, T0 + 4 * D).state, 'rest');
   assert.ok(E.verdict(slow, log, w, T0).nextCheck <= T0 + 5 * D);
   assert.equal(E.verdict(slow, log, w, T0 + 5 * D).state, 'check');
-  const r = E.trip(slow, log, w, E.isoDay(T0), E.isoDay(T0 + 19 * D), T0), stops = [E.isoDay(T0), ...r.checkOn, E.isoDay(T0 + 19 * D)].map(E.parseDay);
-  for (let i = 1; i < stops.length; i++) assert.ok((stops[i] - stops[i - 1]) / D <= 5.1, r.checkOn.join());
-});
-test('trip plan rejects a backwards range', () => {
-  assert.equal(E.trip(S, [], [], '2027-01-05', '2027-01-01', T0), null);
-});
-test('winter rest counts cool nights', () => {
-  assert.equal(E.coolNights([...days(5, { lo: 5 }, -5), ...days(3, { lo: 14 }, -8), ...days(4, { lo: 2 }, 1)], T0), 5);
 });
 test('seasons flip in the southern hemisphere', () => {
   assert.equal(E.careMonth({ lat: 34 }, T0), 11);

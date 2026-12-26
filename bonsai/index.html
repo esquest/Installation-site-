@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Bonsai almanac</title>
-<meta name="claude:search" content="A care companion for one juniper bonsai. It shows the tree in 3D, estimates how damp the soil is, turns the week's weather into things to do, and keeps a diary with photos. Pared back, with a red sun when the tree needs you. Also known as a plant care app, watering tracker or bonsai journal.">
+<meta name="claude:search" content="A care companion for one juniper bonsai. One screen shows the tree in 3D with the one thing it needs today, then picture cards walk through each step, such as checking the soil with a chopstick. It turns the weather into things to do, has a picture list for when something looks wrong, and keeps photos and notes. Also known as a plant care app or beginner bonsai guide.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Care, weather and a diary for one juniper bonsai.">
+<meta name="description" content="What one juniper bonsai needs today, shown step by step.">
 <meta name="theme-color" content="#f1f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151d18" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,12 +21,7 @@
 <main id="view" tabindex="-1">
   <p class="boot">Setting out the tree…</p>
 </main>
-<nav id="tabs" aria-label="Sections">
-  <a href="#today">Today</a>
-  <a href="#learn">Learn</a>
-  <a href="#almanac">Almanac</a>
-  <a href="#journal">Journal</a>
-</nav>
+<input type="file" id="file" accept="image/*" hidden>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>This app needs JavaScript.</noscript>
